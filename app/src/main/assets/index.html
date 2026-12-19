@@ -123,12 +123,17 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   </div>
   <button class="big" id="playBtn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="#1E1B4B"/></svg>PLAY</button>
   <button class="big" id="h2hBtn" type="button" style="font-size:24px;min-height:56px;background:var(--cy)">&#128101; 2 PLAYERS</button>
+  <button class="big" id="lbBtn" type="button" style="font-size:22px;min-height:52px;background:#FF8A1F">&#127942; TODAY'S LEADERBOARD</button>
   <button class="flagbtn" id="reviewBtn" type="button" hidden style="margin-top:0">&#127911; Review audio (Q1&ndash;3,000)</button>
   <button class="flagbtn" id="picksBtn" type="button" hidden style="margin-top:0;border-color:#FFD23F;color:#FFD23F">&#11088; Calmer Dave: 334 to listen to</button>
   <p style="margin:0;text-align:center;font-size:13px;color:var(--lil)">Turn your sound up: Dave reads every question.</p>
 </section>
 
 <style>
+#lbList li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:8px 12px;font-size:18px}
+#lbList li b{font-family:'Lilita One',sans-serif;font-weight:400;min-width:2em;color:var(--yel)}
+#lbList li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lbList li.me{background:rgba(255,210,63,.25);border-color:#FFD23F}
 .top{display:flex;align-items:center;justify-content:space-between}
 .score small{display:block;font-size:11px;letter-spacing:1px;color:var(--lil)}
 .score b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;line-height:1;color:var(--yel)}
@@ -291,10 +296,29 @@ body.bonus #qnum{background:#FFD23F;color:var(--ink)!important}
 </style>
 
 <!-- GAME OVER -->
+<section class="scr" id="sLB" aria-label="Today's leaderboard">
+  <h2 class="logo" style="margin:4px 0 0"><i style="font-size:clamp(34px,10vw,48px)">TODAY'S TOP</i></h2>
+  <div id="lbHost" style="display:none"></div>
+  <p id="lbSub" style="margin:0;text-align:center;color:var(--lil);font-size:14px">Best single game today &middot; resets at midnight</p>
+  <div id="lbMe" class="card" style="background:var(--yel);display:none"></div>
+  <ol id="lbList" style="list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start;overflow:auto;flex:1;min-height:0"></ol>
+  <div id="lbSign" style="display:none;gap:10px;flex-direction:column">
+    <p style="margin:0;text-align:center">Sign in with Google to put your scores on the leaderboard.</p>
+    <button class="big" id="lbSignBtn" type="button" style="font-size:22px;min-height:54px;background:#fff">Sign in with Google</button>
+  </div>
+  <div id="lbName" style="display:none;gap:8px;flex-direction:column">
+    <label for="lbNameIn" style="text-align:center">Pick a name for the leaderboard</label>
+    <input id="lbNameIn" maxlength="20" autocomplete="off" style="font:inherit;font-size:22px;padding:12px;border-radius:16px;border:4px solid var(--ink);text-align:center">
+    <button class="big" id="lbNameBtn" type="button" style="font-size:22px;min-height:54px">Save name</button>
+  </div>
+  <p id="lbMsg" role="status" style="margin:0;text-align:center;min-height:1.2em;color:#FFD23F"></p>
+  <div style="display:grid;gap:8px"><button class="flagbtn" id="lbOut" type="button" hidden style="margin:0">Sign out</button>
+  <button class="big" id="lbHome" data-back type="button" style="background:#fff;font-size:22px;min-height:54px">Home</button></div>
+</section>
 <section class="scr" id="sOver" aria-label="Game over">
   <h2 class="logo" style="margin:4px 0 0"><i style="font-size:clamp(46px,13vw,60px)">GAME OVER!</i></h2>
   <div class="hostrow" id="hostOver" style="justify-content:center"><div class="bub" id="overBub"><small><span class="eq"><span></span><span></span><span></span><span></span></span>DAVE</small><span id="overSay">Three lives gone!</span></div></div>
-  <div class="card" style="background:var(--yel)"><small style="color:var(--ink)">FINAL SCORE</small><h2 id="final">0</h2><span class="chip" id="newBest" style="display:none;margin-top:6px">NEW PERSONAL BEST</span></div>
+  <div class="card" style="background:var(--yel)"><small style="color:var(--ink)">FINAL SCORE</small><h2 id="final">0</h2><span class="chip" id="newBest" style="display:none;margin-top:6px">NEW PERSONAL BEST</span><div id="lbOver" style="margin-top:6px;font-weight:700;color:var(--ink)"></div></div>
   <div class="stats">
     <div><small>CORRECT</small><b id="stC">0</b></div>
     <div><small>AVG ANSWER</small><b id="stA">0s</b></div>
@@ -327,6 +351,7 @@ body.bonus #qnum{background:#FFD23F;color:var(--ink)!important}
   <g id="mic"><rect x="150" y="150" width="13" height="42" rx="5" fill="#1E1B4B" transform="rotate(-18 156 170)"/><circle cx="150" cy="146" r="13" fill="#CBD5E1" stroke="#1E1B4B" stroke-width="4"/></g>
 </svg>
 
+<script src="lib/supabase.js"></script>
 <script>
 {
 /* ---------- data ---------- */
@@ -901,6 +926,56 @@ function over() {
   $('stF').textContent = S.times.length ? (Math.min(...S.times) / 1000).toFixed(1) + 's' : '–';
   const k = lineIdx('over');
   say('over' + (k + 1), LINES.over[k], $('overSay'));
+  lbSubmit(S.score);
+}
+
+/* ---------- daily leaderboard (Android app + Supabase) ---------- */
+const SUPA_URL='https://rowwyhltcoaiwyyanxjm.supabase.co',SUPA_KEY='sb_publishable_fJM4V9FP95Ee_fQRICwZtg_FHt6XDBR';
+const GOOGLE_CLIENT_ID='91359591942-uqtd4f4vlsq0uk3ht8tm60lurgjjt4is.apps.googleusercontent.com';
+let sbc=null;const supa=()=>{if(!sbc&&window.supabase)sbc=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});return sbc};
+const LB={me:null,name:''};
+const lbOk=()=>!!(window.AndroidApp&&window.supabase);
+async function lbSession(){const s=supa();if(!s)return null;const{data}=await s.auth.getSession();LB.me=data.session?data.session.user.id:null;return LB.me}
+async function lbSignIn(){
+  const raw=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const hashed=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const token=await new Promise((res,rej)=>{window.__googleResult=(t,e)=>t?res(t):rej(new Error(e==='cancelled'?'Sign-in cancelled.':(e||'Sign-in failed.')));AndroidApp.signIn(GOOGLE_CLIENT_ID,hashed)});
+  const{data,error}=await supa().auth.signInWithIdToken({provider:'google',token,nonce:raw});if(error)throw error;LB.me=data.user.id;return LB.me}
+async function lbMyName(){if(!LB.me)return '';const{data}=await supa().from('sq_profiles').select('name').eq('id',LB.me).maybeSingle();LB.name=data?data.name:'';return LB.name}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function lbRender(msg){
+  $('lbMsg').textContent=msg||'';
+  for(const id of ['lbSign','lbName'])$(id).style.display='none';$('lbOut').hidden=true;$('lbMe').style.display='none';
+  if(!lbOk()){$('lbList').innerHTML='';$('lbMsg').textContent='The leaderboard works in the SpeedQuiz Android app.';return}
+  try{
+    await lbSession();
+    if(!LB.me){$('lbSign').style.display='flex';$('lbList').innerHTML='<li><span>Sign in to see today\'s top players.</span></li>';return}
+    $('lbOut').hidden=false;
+    if(!LB.name)await lbMyName();
+    if(!LB.name){$('lbName').style.display='flex';setTimeout(()=>$('lbNameIn').focus(),50)}
+    const{data,error}=await supa().rpc('sq_daily',{lim:50});if(error)throw error;
+    const rows=data||[];
+    $('lbList').innerHTML=rows.length?rows.map(r=>`<li class="${r.player===LB.me?'me':''}"><b>${r.rank}</b><span>${esc(r.name)}</span><b>${Number(r.best).toLocaleString('en-GB')}</b></li>`).join(''):'<li><span>No scores yet today. Be the first!</span></li>';
+    const mine=rows.find(r=>r.player===LB.me);
+    if(mine){$('lbMe').style.display='block';$('lbMe').innerHTML=`<small style="color:var(--ink)">YOUR POSITION</small><h2 style="margin:0">#${mine.rank} &middot; ${Number(mine.best).toLocaleString('en-GB')}</h2>`}
+  }catch(e){$('lbMsg').textContent='Couldn\'t load the leaderboard. Check your internet connection.'}
+}
+function lbOpen(){stopTheme();stopTalk();show('sLB','lbHost');$('lbList').innerHTML='<li><span>Loading&hellip;</span></li>';lbRender()}
+$('lbBtn').addEventListener('click',lbOpen);
+$('lbHome').addEventListener('click',()=>{show('sTitle','hostTitle');bg()});
+$('lbSignBtn').addEventListener('click',async()=>{$('lbMsg').textContent='Signing in&hellip;'.replace('&hellip;','...');try{await lbSignIn();LB.name='';lbRender()}catch(e){lbRender(e.message||'Sign-in failed.')}});
+$('lbOut').addEventListener('click',async()=>{try{await supa().auth.signOut()}catch(e){}LB.me=null;LB.name='';lbRender('Signed out.')});
+$('lbNameBtn').addEventListener('click',async()=>{const n=$('lbNameIn').value.trim().slice(0,20);if(!n){$('lbMsg').textContent='Type a name first.';return}
+  try{const{error}=await supa().from('sq_profiles').upsert({id:LB.me,name:n});if(error)throw error;LB.name=n;lbRender('Name saved.')}catch(e){lbRender('Couldn\'t save that name.')}});
+async function lbSubmit(score){
+  $('lbOver').textContent='';
+  if(!lbOk()||!score)return;
+  try{if(!LB.me)await lbSession();if(!LB.me){$('lbOver').textContent='Sign in on the leaderboard to post scores.';return}
+    const{error}=await supa().from('sq_scores').insert({score});if(error)throw error;
+    const{data}=await supa().rpc('sq_daily',{lim:100});const rows=data||[];const mine=rows.find(r=>r.player===LB.me);
+    if(mine){$('lbOver').textContent=mine.rank===1?'\u{1F3C6} TOP OF TODAY\'S LEADERBOARD!':'Today\'s leaderboard: #'+mine.rank;
+      if(mine.rank===1&&Number(mine.best)===score)setTimeout(()=>{banner('NUMBER 1 TODAY!');confetti(180,.3)},1600)}
+  }catch(e){$('lbOver').textContent='Score not posted (no connection).'}
 }
 let flagDb = null;
 
