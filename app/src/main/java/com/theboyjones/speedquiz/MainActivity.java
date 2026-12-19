@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
 
         web.addJavascriptInterface(new AppBridge(this, web), "AndroidApp");
+        web.addJavascriptInterface(new Ads(this, web), "AndroidAds");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
