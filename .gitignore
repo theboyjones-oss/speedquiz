@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.voice-models/
+app/src/main/assets/voice/
+.voice-out/
+__pycache__/
+web/_fonts/
