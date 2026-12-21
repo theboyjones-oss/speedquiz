@@ -1153,11 +1153,12 @@ function h2hGo(t) {
 function h2hNext() {
   if (!$('sH2H').classList.contains('on')) return;
   if (Math.max(...H.s) >= H.target) return h2hEnd();
-  const i = Math.floor(Math.random() * QS.length), q = QS[i], f = nextFlip(), o = f ? [q[3], q[2]] : [q[2], q[3]];
-  H.c = f ? 1 : 0; H.lock = [false, false]; H.done = true;
+  const i = Math.floor(Math.random() * QS.length), q = QS[i];
+  H.c = [coin() ? 1 : 0, coin() ? 1 : 0]; H.lock = [false, false]; H.done = true;
   $('hhSay').textContent = '';
   for (const p of [1, 2]) {
     $('hq' + p).textContent = q[0];
+    const c = H.c[p - 1], o = c ? [q[3], q[2]] : [q[2], q[3]];
     for (const j of [0, 1]) { const b = $('b' + p + j); b.className = 'ans hb c' + j; b.disabled = false; $('u' + p + j).textContent = o[j]; }
   }
   const run = H.run;
@@ -1166,7 +1167,7 @@ function h2hNext() {
 }
 function h2hTap(p, ch) {
   if (H.done || H.lock[p - 1]) return;
-  if (ch === H.c) { H.s[p - 1]++; h2hReveal(p); return; }
+  if (ch === H.c[p - 1]) { H.s[p - 1]++; h2hReveal(p); return; }
   H.lock[p - 1] = true; $('b' + p + ch).classList.add('wrong'); $('b' + p + '0').disabled = $('b' + p + '1').disabled = true; sfx('buzz.mp3');
   if (H.lock[0] && H.lock[1]) return h2hReveal(-1);
   const other = p === 1 ? 2 : 1, run = H.run; let left = 5;
@@ -1177,7 +1178,7 @@ function h2hTap(p, ch) {
 function h2hReveal(w) {
   if (H.done) return;
   H.done = true; clearTimeout(H.to); clearInterval(H.iv); stopTalk(); $('hhSay').textContent = '';
-  for (const p of [1, 2]) { $('b' + p + H.c).classList.add('right'); $('b' + p + (1 - H.c)).classList.add('dim'); $('b' + p + '0').disabled = $('b' + p + '1').disabled = true; }
+  for (const p of [1, 2]) { $('b' + p + H.c[p - 1]).classList.add('right'); $('b' + p + (1 - H.c[p - 1])).classList.add('dim'); $('b' + p + '0').disabled = $('b' + p + '1').disabled = true; }
   $('hs1').textContent = H.s[0]; $('hs2').textContent = H.s[1];
   if (w > 0) { sfx('ding.mp3'); flash('g'); retrig($('hs' + w), 'bump'); }
   const run = H.run; setTimeout(() => { if (H.run === run) h2hNext(); }, 1500);
