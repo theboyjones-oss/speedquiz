@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SpeedQuiz</title>
-<meta name="claude:search" content="A fast two-answer quiz game with 5,000 questions and a cartoon presenter, Dave, who reads each question aloud. Pick one of two answers within three seconds; a bell rings for right and a buzzer sounds for wrong, and three mistakes end the game. Bright, cartoony game-show look, like a quickfire pub quiz or TV buzzer round.">
+<meta name="claude:search" content="A fast two-answer quiz game with 5,000 questions and a cartoon presenter, Dave, who reads each question aloud. Pick one of two answers within four seconds; a bell rings for right and a buzzer sounds for wrong, and three mistakes end the game. Bright, cartoony game-show look, like a quickfire pub quiz or TV buzzer round.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -119,7 +119,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip" id="bestChip">BEST 0</span><span class="chip" style="color:var(--cy)">5,000 QUESTIONS</span></div>
   <h1 class="logo" style="margin:8px 0 0"><b>SPEED</b><i>QUIZ</i></h1>
   <div id="hostTitle" style="flex:1;min-height:180px;display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative">
-    <div class="bub" id="titleBub" style="position:absolute;right:0;top:4px;max-width:58%;transform:rotate(3deg)"><small><span class="eq"><span></span><span></span><span></span><span></span></span>DAVE</small><span id="titleSay">Welcome to SpeedQuiz. One question, two answers, three seconds&hellip; Let's do this!</span></div>
+    <div class="bub" id="titleBub" style="position:absolute;right:0;top:4px;max-width:58%;transform:rotate(3deg)"><small><span class="eq"><span></span><span></span><span></span><span></span></span>DAVE</small><span id="titleSay">Welcome to SpeedQuiz. One question, two answers, four seconds&hellip; Let's do this!</span></div>
   </div>
   <button class="big" id="playBtn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="#1E1B4B"/></svg>PLAY</button>
   <button class="big" id="h2hBtn" type="button" style="font-size:24px;min-height:56px;background:var(--cy)">&#128101; 2 PLAYERS</button>
@@ -220,9 +220,17 @@ body.bonus #qnum{background:#FFD23F;color:var(--ink)!important}
     <button class="ans" id="a1"><span>B</span><span id="t1">Nice</span></button>
   </div>
   <div class="pop" id="pop"></div>
+  <button class="pausebtn" id="pauseBtn" type="button" aria-label="Pause">&#10074;&#10074;</button>
+  <div class="pausebox" id="pauseBox" hidden><b>PAUSED</b><button class="big" id="resumeBtn" type="button" style="background:#4ADE80;color:#1E1B4B">&#9654; RESUME</button></div>
   <button class="flagbtn" id="flagBtn" type="button" hidden aria-label="Flag this question's audio to be redone">&#9873; Sounds wrong</button>
 </section>
 <style>
+.pausebtn{position:absolute;top:calc(env(safe-area-inset-top) + 64px);right:12px;z-index:30;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;font-size:16px}
+body.paused #sPlay .card,body.paused #sPlay .answers,body.paused #sPlay .timer,body.paused #playBub{filter:blur(14px);pointer-events:none}
+.pausebox{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(20,16,60,.35)}
+.pausebox[hidden]{display:none}
+.pausebox b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:48px;color:#fff;text-shadow:0 4px 0 #1E1B4B}
+.pausebox .big{width:min(80%,320px)}
 .flagbtn{display:block;margin:12px auto 0;background:var(--ink);color:#fff;border:2px solid #4C3BB5;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:900;font-size:14px}
 .flagbtn[hidden]{display:none}
 .flagbtn.done{border-color:#4ADE80;color:#4ADE80}
@@ -239,10 +247,17 @@ body.bonus #qnum{background:#FFD23F;color:var(--ink)!important}
 <section class="scr" id="sH2H" aria-label="Two player head to head">
   <div class="hh p2"><div class="hhs">PLAYER 2 · <b id="hs2">0</b></div><div class="hhq" id="hq2">Ready?</div><div class="hhb"><button class="ans hb c0" id="b20" type="button"><span id="u20">A</span></button><button class="ans hb c1" id="b21" type="button"><span id="u21">B</span></button></div></div>
   <div class="hhmid"><span class="chip" id="hhn">1 / 15</span><span id="hhSay" class="hhsay"></span><button class="chip" id="hhExit" type="button" style="border:0">&#10005; Quit</button><div id="hostH2H" hidden></div></div>
+  <div class="hhpick" id="hhPick" hidden><b>FIRST TO&hellip;</b><div><button class="big" type="button" data-t="10">10</button><button class="big" type="button" data-t="25">25</button><button class="big" type="button" data-t="50">50</button></div><small>correct answers</small></div>
   <div class="hh p1"><div class="hhs">PLAYER 1 · <b id="hs1">0</b></div><div class="hhq" id="hq1">Ready?</div><div class="hhb"><button class="ans hb c0" id="b10" type="button"><span id="u10">A</span></button><button class="ans hb c1" id="b11" type="button"><span id="u11">B</span></button></div></div>
 </section>
 <style>
-#sH2H{padding:10px;gap:8px}
+#sH2H{padding:10px;gap:8px;position:relative}
+.hhpick{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(20,16,60,.9);border-radius:0}
+.hhpick[hidden]{display:none}
+.hhpick b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:44px;color:#fff}
+.hhpick div{display:flex;gap:12px}
+.hhpick .big{width:90px;font-size:34px}
+.hhpick small{color:var(--lil);font-weight:900}
 .hh{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
 .hh.p2{transform:rotate(180deg)}
 .hhq{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;padding:10px;text-align:center;font-family:'Lilita One',sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.05}
@@ -654,12 +669,12 @@ const STREAK_WORDS = { 3: 'ON A ROLL!', 5: 'ON FIRE!', 8: 'UNSTOPPABLE!', 10: 'G
 function popText(t, c) { const p = $('pop'); p.textContent = t; p.style.color = c; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); }
 const TEST_MODE = false; /* testing: every tap counts as right, timeouts cost no lives */
 /* ---------- rounds: 20 main (with one golden question) -> 10 bonus -> a special round (rotates) -> repeat ---------- */
-const MAIN_N = 20, BONUS_N = 10, MAIN_MS = 3000, BONUS_MS = 1000, BONUS_LIFE_AT = 10;
+const MAIN_N = 20, BONUS_N = 10, MAIN_MS = 4000, BONUS_MS = 2000, BONUS_LIFE_AT = 10;
 const SPECIALS = ['speed', 'cat', 'don', 'tf', 'odd', 'sudden'];
 const ROUNDS = {
   main:   { n: MAIN_N, tag: 'Q', lives: true },
   bonus:  { n: BONUS_N, tag: 'BONUS', lives: false },
-  speed:  { n: 10, tag: 'SPEED', lives: true, name: 'Speed Ramp', blurb: '10 questions. The clock starts at 3 seconds and gets faster every question, down to 1 second. Points ×1.5.', say: "It's the Speed Ramp! Ten questions, and the clock gets faster every time. Hang on to your hat!" },
+  speed:  { n: 10, tag: 'SPEED', lives: true, name: 'Speed Ramp', blurb: '10 questions. The clock starts at 4 seconds and gets faster every question, down to 2 seconds. Points ×1.5.', say: "It's the Speed Ramp! Ten questions, and the clock gets faster every time. Hang on to your hat!" },
   cat:    { n: 5, tag: 'CATEGORY', lives: true, name: 'Category Pick', blurb: 'Pick a category, then answer 5 questions from it.', say: "Category Pick! You choose the subject, I ask five questions on it. Choose wisely!" },
   don:    { n: 5, tag: 'DOUBLE', lives: false, name: 'Double or Nothing', blurb: 'The pot starts at 250 and doubles with every right answer. Bank it any time, but one wrong answer loses the lot. No lives lost.', say: "Double or Nothing! Every right answer doubles the pot. Bank it whenever you like, but get one wrong and it's gone!" },
   tf:     { n: 10, tag: 'TRUE/FALSE', lives: true, name: 'True or False', blurb: "10 quick ones. Is the answer shown right? Tap True or False.", say: "True or False blitz! I ask the question, you tell me if the answer on screen is right." },
@@ -669,6 +684,7 @@ const ROUNDS = {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const onPlay = () => $('sPlay').classList.contains('on');
 function start() {
+  document.body.classList.remove('paused'); $('pauseBox').hidden = true; S.pq = null;
   stopTheme(); unlockAudio(); stopBed(0.1);
   Object.assign(S, { cont: false, score: 0, lives: 5, streak: 0, bestStreak: 0, n: 0, right: 0, times: [], mode: 'main', bonus: false, k: 0, rRight: 0, round: 1, spec: 0, pot: 0, last: true, gold: Math.floor(Math.random() * MAIN_N), catN: 0 });
   document.body.className = document.body.className.replace(/\bm-\S+|\bbonus\b|\bgolden\b/g, '');
@@ -697,7 +713,7 @@ function nextFlip() {
 }
 function curMs() {
   if (S.mode === 'bonus') return BONUS_MS;
-  if (S.mode === 'speed') return Math.round(MAIN_MS - (MAIN_MS - 1000) * S.k / (ROUNDS.speed.n - 1));
+  if (S.mode === 'speed') return Math.round(MAIN_MS - (MAIN_MS - 2000) * S.k / (ROUNDS.speed.n - 1));
   return MAIN_MS;
 }
 function pickQ() {
@@ -786,6 +802,25 @@ function runTimer(q) {
   };
   S.answered = false; raf = requestAnimationFrame(tick);
 }
+function canPause() { return onPlay() && S.q && !S.answered && !document.body.classList.contains('paused'); }
+function pauseGame() {
+  if (!canPause()) return;
+  S.pq = S.q; S.q = null; S.locked = true; cancelAnimationFrame(raf); stopTalk(); stopBed(0.2);
+  document.body.classList.add('paused'); $('pauseBox').hidden = false;
+}
+function resumeGame() {
+  if (!document.body.classList.contains('paused')) return;
+  document.body.classList.remove('paused'); $('pauseBox').hidden = true;
+  const it = S.pq; S.pq = null; if (!it) return;
+  S.q = it; S.answered = false; S.t0 = 0; S.locked = true;
+  for (const k of ['a0', 'a1']) { $(k).className = 'ans'; $(k).disabled = false; }
+  $('answers').classList.add('wait'); $('timer').classList.remove('hurry');
+  $('barFill').style.width = '100%'; $('num').textContent = String(Math.ceil(curMs() / 1000));
+  retrig(document.querySelector('#sPlay .card'), 'slam'); bg(); startBed();
+  const spoken = it.key ? say(it.key, it.say, $('say')) : ($('say').textContent = it.text, wait(700));
+  S.locked = false;
+  Promise.race([spoken, wait(2600)]).then(() => { if (S.q === it && !S.answered) runTimer(it); });
+}
 function answer(choice) {
   if (S.locked || S.answered || !onPlay()) return;
   S.answered = true; cancelAnimationFrame(raf); stopTalk();
@@ -870,10 +905,10 @@ async function roundIntro(m) {
   const R = ROUNDS[m];
   if (m === 'bonus') {
     banner('BONUS ROUND!'); confetti(120, .3);
-    return roundCard('GET READY', 'Bonus round!', `${BONUS_N} questions, 1 second each. You can't lose a life, and a perfect ${BONUS_LIFE_AT} out of ${BONUS_LIFE_AT} wins an extra life.`, false, 3000,
+    return roundCard('GET READY', 'Bonus round!', `${BONUS_N} questions, 2 seconds each. You can't lose a life, and a perfect ${BONUS_LIFE_AT} out of ${BONUS_LIFE_AT} wins an extra life.`, false, 3000,
       () => daveSay('bonus_intro', "It's bonus round time! 10 questions, 1 second each. All 10 right wins an extra life!"));
   }
-  if (m === 'main') return roundCard('BACK TO THE MAIN GAME', `Round ${S.round}`, `${MAIN_N} questions, 3 seconds each. Watch out for the golden question: triple points!`, false, 2400);
+  if (m === 'main') return roundCard('BACK TO THE MAIN GAME', `Round ${S.round}`, `${MAIN_N} questions, 4 seconds each. Watch out for the golden question: triple points!`, false, 2400);
   banner(R.name.toUpperCase() + '!'); confetti(100, .3);
   await roundCard('SPECIAL ROUND', R.name, R.blurb, false, 3200, () => daveSay('r_' + m, R.say));
   if (m === 'cat') {
@@ -1099,45 +1134,52 @@ $('flagBtn').addEventListener('click', async () => {
   clearTimeout(flagT); flagT = setTimeout(() => { b.textContent = '\u2691 Sounds wrong'; b.classList.remove('done'); }, 1800);
 });
 /* ---------- 2 player head to head: same phone, face to face, first right tap wins the point ---------- */
-const H = { n: 15 };
+const H = { target: 10 };
 function h2hStart() {
   stopTheme(); unlockAudio(); stopBed(0.1); clearTimeout(jokeTm);
-  Object.assign(H, { k: 0, s: [0, 0], run: (H.run || 0) + 1, done: true });
+  H.run = (H.run || 0) + 1; H.done = true; clearTimeout(H.to); clearInterval(H.iv);
   show('sH2H', 'hostH2H'); bg();
+  $('hhPick').hidden = false;
+}
+function h2hGo(t) {
+  $('hhPick').hidden = true;
+  Object.assign(H, { target: t, s: [0, 0], run: H.run + 1, done: true });
   $('hs1').textContent = $('hs2').textContent = '0';
+  $('hhn').textContent = 'FIRST TO ' + t;
   const run = H.run;
   for (const p of [1, 2]) $('hq' + p).textContent = 'Get ready!';
   Promise.race([daveSay('r_h2h', "Head to head! First to tap the right answer wins the point. Wrong tap and you're frozen for that question!"), wait(9000)]).then(() => { if (H.run === run) h2hNext(); });
 }
 function h2hNext() {
   if (!$('sH2H').classList.contains('on')) return;
-  if (H.k >= H.n) return h2hEnd();
+  if (Math.max(...H.s) >= H.target) return h2hEnd();
   const i = Math.floor(Math.random() * QS.length), q = QS[i], f = nextFlip(), o = f ? [q[3], q[2]] : [q[2], q[3]];
   H.c = f ? 1 : 0; H.lock = [false, false]; H.done = true;
-  $('hhn').textContent = `${H.k + 1} / ${H.n}`;
+  $('hhSay').textContent = '';
   for (const p of [1, 2]) {
     $('hq' + p).textContent = q[0];
     for (const j of [0, 1]) { const b = $('b' + p + j); b.className = 'ans hb c' + j; b.disabled = false; $('u' + p + j).textContent = o[j]; }
   }
   const run = H.run;
   say('q' + pad(i + 1), q[0], $('hhSay'));
-  setTimeout(() => { if (H.run !== run) return; H.done = false; clearTimeout(H.to); H.to = setTimeout(() => { if (H.run === run) h2hReveal(-1); }, 6000); }, 400);
+  setTimeout(() => { if (H.run === run) H.done = false; }, 400);
 }
 function h2hTap(p, ch) {
   if (H.done || H.lock[p - 1]) return;
-  if (ch === H.c) { H.s[p - 1]++; h2hReveal(p); }
-  else {
-    H.lock[p - 1] = true; $('b' + p + ch).classList.add('wrong'); $('b' + p + '0').disabled = $('b' + p + '1').disabled = true; sfx('buzz.mp3');
-    if (H.lock[0] && H.lock[1]) h2hReveal(-1);
-  }
+  if (ch === H.c) { H.s[p - 1]++; h2hReveal(p); return; }
+  H.lock[p - 1] = true; $('b' + p + ch).classList.add('wrong'); $('b' + p + '0').disabled = $('b' + p + '1').disabled = true; sfx('buzz.mp3');
+  if (H.lock[0] && H.lock[1]) return h2hReveal(-1);
+  const other = p === 1 ? 2 : 1, run = H.run; let left = 5;
+  $('hhSay').textContent = `Player ${other}: ${left}s!`;
+  clearInterval(H.iv); H.iv = setInterval(() => { if (H.run !== run || H.done) return clearInterval(H.iv); left--; $('hhSay').textContent = `Player ${other}: ${left}s!`; }, 1000);
+  clearTimeout(H.to); H.to = setTimeout(() => { if (H.run === run) h2hReveal(-1); }, 5000);
 }
 function h2hReveal(w) {
   if (H.done) return;
-  H.done = true; clearTimeout(H.to); stopTalk();
+  H.done = true; clearTimeout(H.to); clearInterval(H.iv); stopTalk(); $('hhSay').textContent = '';
   for (const p of [1, 2]) { $('b' + p + H.c).classList.add('right'); $('b' + p + (1 - H.c)).classList.add('dim'); $('b' + p + '0').disabled = $('b' + p + '1').disabled = true; }
   $('hs1').textContent = H.s[0]; $('hs2').textContent = H.s[1];
   if (w > 0) { sfx('ding.mp3'); flash('g'); retrig($('hs' + w), 'bump'); }
-  H.k++;
   const run = H.run; setTimeout(() => { if (H.run === run) h2hNext(); }, 1500);
 }
 async function h2hEnd() {
@@ -1147,16 +1189,19 @@ async function h2hEnd() {
   if ($('sH2H').classList.contains('on')) { show('sTitle', 'hostTitle'); bg(); playTheme(); }
 }
 $('h2hBtn').addEventListener('click', h2hStart);
-$('hhExit').addEventListener('click', () => { H.run++; clearTimeout(H.to); stopTalk(); show('sTitle', 'hostTitle'); bg(); playTheme(); });
+document.querySelectorAll('#hhPick [data-t]').forEach(b => b.addEventListener('click', () => h2hGo(+b.dataset.t)));
+$('hhExit').addEventListener('click', () => { H.run++; clearTimeout(H.to); clearInterval(H.iv); $('hhPick').hidden = true; stopTalk(); show('sTitle', 'hostTitle'); bg(); playTheme(); });
 for (const p of [1, 2]) for (const j of [0, 1]) $('b' + p + j).addEventListener('pointerdown', e => { e.preventDefault(); h2hTap(p, j); });
 
 /* app in background: pause all sound; resume on return */
-function appHide() { try { stopTalk(); if (ac && ac.state === 'running') ac.suspend(); } catch (e) {} }
+function appHide() { try { pauseGame(); stopTalk(); if (ac && ac.state === 'running') ac.suspend(); } catch (e) {} }
 window.addEventListener('apppause', appHide);
 document.addEventListener('visibilitychange', () => { try { if (document.hidden) appHide(); else if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} });
 $('playBtn').addEventListener('click', start);
 $('againBtn').addEventListener('click', async () => { await maybeInterstitial(); start(); });
-$('homeBtn').addEventListener('click', async () => { if ($('sOver').classList.contains('on')) await maybeInterstitial(); stopTalk(); stopBed(0.3); show('sTitle', 'hostTitle'); bg(); playTheme(); });
+$('homeBtn').addEventListener('click', async () => { document.body.classList.remove('paused'); $('pauseBox').hidden = true; if ($('sOver').classList.contains('on')) await maybeInterstitial(); stopTalk(); stopBed(0.3); show('sTitle', 'hostTitle'); bg(); playTheme(); });
+$('pauseBtn').addEventListener('click', pauseGame);
+$('resumeBtn').addEventListener('click', resumeGame);
 $('a0').addEventListener('click', () => answer(0));
 $('a1').addEventListener('click', () => answer(1));
 document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === '1' || e.key === 'a') answer(0); if (e.key === 'ArrowRight' || e.key === '2' || e.key === 'b') answer(1); });
