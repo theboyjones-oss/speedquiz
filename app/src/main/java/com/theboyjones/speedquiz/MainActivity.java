@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new AppBridge(this, web), "AndroidApp");
         web.addJavascriptInterface(new Ads(this, web), "AndroidAds");
+        web.addJavascriptInterface(new Tts(this, web), "AndroidTts");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
