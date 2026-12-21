@@ -786,7 +786,7 @@ async function next(first) {
   bg(); setMood('normal'); hud();
   for (let k = 1; k <= 3; k++) prefetch('q' + pad(order[(S.n + k) % order.length] + 1));
   if (ac) for (const f of ['ding.mp3', 'buzz.mp3']) fileBuf(f).catch(() => {});
-  if (first && !themePlayed) await say('intro', LINES.intro, $('say'));
+  if (first && !themePlayed) { let k; do { k = Math.floor(Math.random() * INTROS.length); } while (INTROS.length > 1 && k === lastIntro); lastIntro = k; await say('intro' + (k + 1), INTROS[k], $('say')); }
   if (S.isGold) { banner('GOLDEN QUESTION!'); confetti(80, .3); await daveSay('golden', "Ooh, it's the golden question! Triple points!"); }
   if (S.q !== it) return;
   const spoken = it.key ? say(it.key, it.say, $('say')) : ($('say').textContent = it.text, wait(700));
@@ -886,6 +886,8 @@ function choose(k, t, p, a, b, ms) {
   });
 }
 /* Dave speaks a line only if it has a recording (never the browser voice) */
+const INTROS = ["Welcome to SpeedQuiz! I'm Dave. Two answers each time, so you've got a fifty-fifty chance of looking clever!", "Alright? I'm Dave. Two answers, four seconds, five lives. What could possibly go wrong?", "Welcome to SpeedQuiz! I'm Dave. I'm not saying it's hard, but my last contestant cried!", "Hello, hello! Dave here. Four seconds a question. Blink and you'll miss it, so don't blink!", "I'm Dave, and this is SpeedQuiz. I'd wish you luck, but where's the fun in that?", "It's SpeedQuiz! I'm Dave. Five lives, four seconds, and absolutely no help from me!", "Hello! I'm Dave. I've read all the questions, so I'm basically a genius. Now let's see about you!", "Welcome to SpeedQuiz! I'm Dave. Two answers, four seconds. Even a pigeon gets it right half the time!"];
+let lastIntro = -1;
 const TTS_KEYS = new Set(['intro', 'bonus_intro', 'r_speed', 'r_h2h', 'h2h_10', 'h2h_25', 'h2h_50', 'pause', 'resume', 'steal']);
 function daveSay(key, text) { $('say').textContent = text; return manifest[key] || TTS_KEYS.has(key) ? say(key, text, $('say')) : Promise.resolve(); }
 function setMode(m) {
